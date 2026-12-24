@@ -54,6 +54,14 @@ function App() {
   useEffect(() => {
     let mounted = true;
 
+    if (!supabase) {
+      setAuthError('Supabaseの接続設定を読み込めませんでした。');
+      setAuthLoading(false);
+      return () => {
+        mounted = false;
+      };
+    }
+
     supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return;
       if (error) setAuthError('ログイン状態を確認できませんでした。もう一度お試しください。');
@@ -74,7 +82,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!session) {
+    if (!session || !supabase) {
       setWorkspaces([]);
       setSelectedWorkspaceId(null);
       return;
@@ -109,7 +117,7 @@ function App() {
   }, [session]);
 
   useEffect(() => {
-    if (!session || !selectedWorkspaceId) {
+    if (!session || !supabase || !selectedWorkspaceId) {
       setProjects([]);
       setProjectsLoading(false);
       setProjectsError('');
@@ -163,6 +171,12 @@ function App() {
   const handleLogin = async (email: string, password: string) => {
     setLoginLoading(true);
     setAuthError('');
+    if (!supabase) {
+      setAuthError('Supabaseの接続設定を読み込めませんでした。');
+      setLoginLoading(false);
+      return;
+    }
+
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) setAuthError('メールアドレスまたはパスワードを確認してください。');
     setLoginLoading(false);
