@@ -42,6 +42,7 @@ function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [projectsError, setProjectsError] = useState('');
+  const [projectsRetryKey, setProjectsRetryKey] = useState(0);
   const [activeView, setActiveView] = useState<View>('overview');
   const [photos, setPhotos] = useState<Photo[]>(initialPhotos);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -125,38 +126,42 @@ function App() {
     }
 
     let active = true;
-    setProjectsLoading(true);
-    setProjectsError('');
+    const client = supabase;
+    const loadProjects = () => {
+      setProjectsLoading(true);
+      setProjectsError('');
+      client
+        .from('projects')
+        .select('id, org_id, project_code, name, status, location, started_on')
+        .eq('org_id', selectedWorkspaceId)
+        .order('started_on', { ascending: false })
+        .then(({ data, error }) => {
+          if (!active) return;
+          if (error) {
+            setProjectsError('現場一覧を取得できませんでした。');
+            setProjects([]);
+          } else {
+            const rows = (data ?? []) as ProjectRow[];
+            setProjects(rows.map((row) => ({
+              id: row.id,
+              orgId: row.org_id,
+              projectCode: row.project_code,
+              name: row.name,
+              status: row.status,
+              location: row.location,
+              startedOn: row.started_on,
+            })));
+          }
+          setProjectsLoading(false);
+        });
+    };
 
-    supabase
-      .from('projects')
-      .select('id, org_id, project_code, name, status, location, started_on')
-      .eq('org_id', selectedWorkspaceId)
-      .order('started_on', { ascending: false })
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          setProjectsError('現場一覧を取得できませんでした。');
-          setProjects([]);
-        } else {
-          const rows = (data ?? []) as ProjectRow[];
-          setProjects(rows.map((row) => ({
-            id: row.id,
-            orgId: row.org_id,
-            projectCode: row.project_code,
-            name: row.name,
-            status: row.status,
-            location: row.location,
-            startedOn: row.started_on,
-          })));
-        }
-        setProjectsLoading(false);
-      });
+    loadProjects();
 
     return () => {
       active = false;
     };
-  }, [session, selectedWorkspaceId]);
+  }, [session, selectedWorkspaceId, projectsRetryKey]);
 
   const pendingCount = photos.filter((photo) => photo.status !== 'complete').length;
   const completePhotos = photos.filter((photo) => photo.status === 'complete');
@@ -259,6 +264,9 @@ function App() {
           isOnline={isOnline}
           workspaceName={selectedWorkspace?.name ?? 'Workspace'}
           userName={userName}
+          workspaces={workspaces}
+          selectedWorkspaceId={selectedWorkspaceId}
+          onWorkspaceChange={setSelectedWorkspaceId}
           onOpenMenu={() => setMobileNavOpen(true)}
           onToggleConnection={() => setIsOnline((value) => !value)}
           onNotify={notify}
@@ -271,6 +279,8 @@ function App() {
               projects={projects}
               projectsLoading={projectsLoading || workspaceLoading}
               projectsError={projectsError || workspaceError}
+              onRetry={() => setProjectsRetryKey((key) => key + 1)}
+              onCreateSite={() => notify('現場の新規作成は準備中です')}
               pendingCount={pendingCount}
               completePhotos={completePhotos}
               messages={messages}

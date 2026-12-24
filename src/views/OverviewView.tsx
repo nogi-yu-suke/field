@@ -23,20 +23,14 @@ type OverviewProps = {
   messages: Message[];
   onSelectView: (view: View) => void;
   onUpload: () => void;
+  onRetry: () => void;
+  onCreateSite: () => void;
   isOnline: boolean;
 };
 
-const statusLabels: Record<Project['status'], string> = {
-  planning: '計画中',
-  active: '稼働中',
-  paused: '一時停止',
-  completed: '完了',
-  archived: 'アーカイブ',
-};
+const formatDate = (date: string | null) => date ? date.replace(/-/g, '/') : '開始日未登録';
 
-const formatDate = (date: string | null) => date ? date.replaceAll('-', '/') : '開始日未登録';
-
-function OverviewView({ workspaceName, projects, projectsLoading, projectsError, pendingCount, completePhotos, messages, onSelectView, onUpload, isOnline }: OverviewProps) {
+function OverviewView({ workspaceName, projects, projectsLoading, projectsError, pendingCount, completePhotos, messages, onSelectView, onUpload, onRetry, onCreateSite, isOnline }: OverviewProps) {
   return (
     <div className="page-enter">
       <section className="page-heading overview-heading">
@@ -59,16 +53,16 @@ function OverviewView({ workspaceName, projects, projectsLoading, projectsError,
           </div>
           {!projectsLoading && !projectsError ? <span className="projects-count">{projects.length}件</span> : null}
         </div>
-        {projectsLoading ? <div className="project-state" role="status"><span className="loading-dot" /> 現場一覧を読み込んでいます…</div> : null}
-        {!projectsLoading && projectsError ? <div className="project-state project-state-error" role="alert"><strong>現場一覧を表示できません</strong><span>{projectsError}</span></div> : null}
-        {!projectsLoading && !projectsError && projects.length === 0 ? <div className="project-state"><strong>現場がありません</strong><span>このWorkspaceに登録された現場はまだありません。</span></div> : null}
+        {projectsLoading ? <div className="project-grid" aria-hidden="true">{[0, 1, 2].map((n) => <div className="skeleton-card" key={n} />)}</div> : null}
+        {!projectsLoading && projectsError ? <div className="project-state project-state-error" role="alert"><strong>現場一覧を表示できません</strong><span>{projectsError}</span><button className="button button-secondary button-small" type="button" onClick={onRetry}>リトライ</button></div> : null}
+        {!projectsLoading && !projectsError && projects.length === 0 ? <div className="project-state"><strong>現場がありません</strong><span>このWorkspaceに登録された現場はまだありません。</span><button className="button button-primary button-small" type="button" onClick={onCreateSite}><Plus size={15} /> 現場を新規作成</button></div> : null}
         {!projectsLoading && !projectsError && projects.length > 0 ? (
           <div className="project-grid">
             {projects.map((project) => (
               <article className="project-card" key={project.id}>
                 <div className="project-card-top">
                   <span className="project-code">{project.projectCode}</span>
-                  <span className={`project-status project-status-${project.status}`}><span /> {statusLabels[project.status]}</span>
+                  <span className={`project-status project-status-${project.status}`}><span /> {project.status}</span>
                 </div>
                 <h3>{project.name}</h3>
                 <dl className="project-details">
