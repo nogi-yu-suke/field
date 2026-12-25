@@ -9,7 +9,7 @@ type AuthScreenProps = {
 
 const demoEmail = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
 const demoPassword = import.meta.env.VITE_DEMO_PASSWORD as string | undefined;
-const showDemoLogin = import.meta.env.DEV && Boolean(demoEmail && demoPassword);
+const showDemoLogin = Boolean(demoEmail && demoPassword);
 
 function AuthScreen({ loading, error, onSubmit }: AuthScreenProps) {
   const [email, setEmail] = useState('');
