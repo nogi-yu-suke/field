@@ -9,8 +9,6 @@ type AuthScreenProps = {
 
 const demoEmail = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
 const demoPassword = import.meta.env.VITE_DEMO_PASSWORD as string | undefined;
-const showDemoLogin = Boolean(demoEmail && demoPassword);
-
 function AuthScreen({ loading, error, onSubmit }: AuthScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -50,16 +48,16 @@ function AuthScreen({ loading, error, onSubmit }: AuthScreenProps) {
             {!loading ? <ArrowRight size={17} /> : null}
           </button>
         </form>
-        {showDemoLogin ? (
-          <button
-            className="button button-secondary auth-demo"
-            type="button"
-            disabled={loading}
-            onClick={() => void onSubmit(demoEmail as string, demoPassword as string)}
-          >
-            デモユーザーでログイン
-          </button>
-        ) : null}
+        <button
+          className="button button-secondary auth-demo"
+          type="button"
+          disabled={loading || !demoEmail || !demoPassword}
+          onClick={() => {
+            if (demoEmail && demoPassword) void onSubmit(demoEmail, demoPassword);
+          }}
+        >
+          デモユーザーでログイン
+        </button>
         <p className="auth-note">登録済みのアカウントでログインしてください。</p>
       </section>
     </main>
