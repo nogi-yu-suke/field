@@ -6,6 +6,7 @@ import {
   ListFilter,
   MoreHorizontal,
   Search,
+  ShieldCheck,
   UploadCloud,
   Users,
 } from 'lucide-react';

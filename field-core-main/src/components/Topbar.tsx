@@ -1,13 +1,15 @@
-import { Bell, ChevronDown, CloudOff, CloudUpload, Menu } from 'lucide-react';
+import { Bell, ChevronDown, CloudOff, CloudUpload, LogOut, Menu } from 'lucide-react';
 
 type TopbarProps = {
   isOnline: boolean;
   onOpenMenu: () => void;
   onToggleConnection: () => void;
   onNotify: (message: string) => void;
+  userName: string;
+  onSignOut: () => void;
 };
 
-function Topbar({ isOnline, onOpenMenu, onToggleConnection, onNotify }: TopbarProps) {
+function Topbar({ isOnline, onOpenMenu, onToggleConnection, onNotify, userName, onSignOut }: TopbarProps) {
   return (
     <header className="topbar">
       <button className="mobile-menu-button" type="button" onClick={onOpenMenu} aria-label="メニューを開く">
@@ -28,10 +30,13 @@ function Topbar({ isOnline, onOpenMenu, onToggleConnection, onNotify }: TopbarPr
           <span className="notification-dot" />
         </button>
         <div className="user-chip">
-          <div className="avatar avatar-small">YT</div>
-          <div className="user-chip-copy"><strong>山田 太郎</strong><span>現場担当</span></div>
+          <div className="avatar avatar-small">{userName.slice(0, 2)}</div>
+          <div className="user-chip-copy"><strong>{userName}</strong><span>現場担当</span></div>
           <ChevronDown size={15} />
         </div>
+        <button className="icon-button" type="button" onClick={onSignOut} aria-label="ログアウト" title="ログアウト">
+          <LogOut size={18} />
+        </button>
       </div>
     </header>
   );

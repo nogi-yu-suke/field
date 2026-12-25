@@ -11,7 +11,12 @@ import PhotosView from '@/views/PhotosView';
 import SyncView from '@/views/SyncView';
 import type { Message, Photo, View } from '@/types';
 
-function App() {
+type AppProps = {
+  userName: string;
+  onSignOut: () => void;
+};
+
+function App({ userName, onSignOut }: AppProps) {
   const [activeView, setActiveView] = useState<View>('overview');
   const [photos, setPhotos] = useState<Photo[]>(initialPhotos);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
@@ -94,6 +99,8 @@ function App() {
           onOpenMenu={() => setMobileNavOpen(true)}
           onToggleConnection={() => setIsOnline((value) => !value)}
           onNotify={notify}
+          userName={userName}
+          onSignOut={onSignOut}
         />
 
         <div className="content-wrap">
