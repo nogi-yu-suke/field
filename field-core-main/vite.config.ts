@@ -12,6 +12,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // v0 preview proxies requests through per-session *.v0.build hostnames.
+    allowedHosts: ['.v0.build'],
+  },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
