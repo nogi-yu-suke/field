@@ -9,6 +9,8 @@ type AuthScreenProps = {
 
 const demoEmail = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
 const demoPassword = import.meta.env.VITE_DEMO_PASSWORD as string | undefined;
+const demoReady = Boolean(demoEmail && demoPassword);
+
 function AuthScreen({ loading, error, onSubmit }: AuthScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -58,6 +60,7 @@ function AuthScreen({ loading, error, onSubmit }: AuthScreenProps) {
         >
           デモユーザーでログイン
         </button>
+        {!demoReady ? <p className="auth-note auth-note-warn">デモログインの設定を読み込めていません。通常のログインをご利用ください。</p> : null}
         <p className="auth-note">登録済みのアカウントでログインしてください。</p>
       </section>
     </main>
