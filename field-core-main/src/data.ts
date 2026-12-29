@@ -1,4 +1,5 @@
 import {
+  Building2,
   Camera,
   CloudUpload,
   FileImage,
@@ -20,6 +21,7 @@ export const photoSources = [
 
 export const navItems: NavItem[] = [
   { id: 'overview', label: '概要', caption: 'Overview', icon: LayoutDashboard },
+  { id: 'projects', label: '現場一覧', caption: 'Projects', icon: Building2 },
   { id: 'photos', label: '現場写真', caption: 'Photos', icon: Camera, count: 128 },
   { id: 'drawings', label: '図面', caption: 'Drawings', icon: FileImage, count: 24 },
   { id: 'feed', label: '現場フィード', caption: 'Feed', icon: MessageSquare, count: 6 },

@@ -31,7 +31,7 @@ function AuthGate() {
   if (!session) return <LoginScreen />;
 
   const displayName = (session.user.user_metadata?.display_name as string | undefined) ?? session.user.email ?? 'ユーザー';
-  return <App userName={displayName} onSignOut={() => void getSupabase().auth.signOut()} />;
+  return <App userId={session.user.id} userName={displayName} onSignOut={() => void getSupabase().auth.signOut()} />;
 }
 
 export default AuthGate;

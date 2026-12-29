@@ -1,5 +1,7 @@
-import { ChevronDown, Settings2, ShieldCheck, X, Zap } from 'lucide-react';
+import { Settings2, ShieldCheck, X, Zap } from 'lucide-react';
+import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import { navItems } from '@/data';
+import type { Organization } from '@/lib/workspaces';
 import type { View } from '@/types';
 
 type SidebarProps = {
@@ -8,9 +10,25 @@ type SidebarProps = {
   onNavigate: (view: View) => void;
   onClose: () => void;
   onNotify: (message: string) => void;
+  organizations: Organization[] | undefined;
+  workspaceId: string | null;
+  workspacesLoading: boolean;
+  workspacesError: unknown;
+  onSelectWorkspace: (organizationId: string) => void;
 };
 
-function Sidebar({ activeView, mobileNavOpen, onNavigate, onClose, onNotify }: SidebarProps) {
+function Sidebar({
+  activeView,
+  mobileNavOpen,
+  onNavigate,
+  onClose,
+  onNotify,
+  organizations,
+  workspaceId,
+  workspacesLoading,
+  workspacesError,
+  onSelectWorkspace,
+}: SidebarProps) {
   return (
     <aside className={`sidebar ${mobileNavOpen ? 'sidebar-open' : ''}`}>
       <div className="brand-lockup">
@@ -24,14 +42,13 @@ function Sidebar({ activeView, mobileNavOpen, onNavigate, onClose, onNotify }: S
         </button>
       </div>
 
-      <div className="workspace-switcher">
-        <div className="workspace-symbol">東</div>
-        <div className="workspace-copy">
-          <span>ワークスペース</span>
-          <strong>東亜建設株式会社</strong>
-        </div>
-        <ChevronDown size={16} />
-      </div>
+      <WorkspaceSwitcher
+        organizations={organizations}
+        selectedId={workspaceId}
+        isLoading={workspacesLoading}
+        error={workspacesError}
+        onSelect={onSelectWorkspace}
+      />
 
       <div className="sidebar-label">WORKSPACE</div>
       <nav className="primary-nav" aria-label="メインナビゲーション">

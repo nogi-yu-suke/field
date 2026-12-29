@@ -19,7 +19,4 @@ export function getSupabase(): SupabaseClient {
   return client;
 }
 
-export const DEMO_ACCOUNT = {
-  email: 'demo@fieldcore.example',
-  password: 'FieldCoreDemo2026!',
-} as const;
+export const DEMO_EMAIL = 'demo@fieldcore.example';

@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { LogIn, UserRound } from 'lucide-react';
-import { DEMO_ACCOUNT, getSupabase } from '@/lib/supabase';
+import { DEMO_EMAIL, getSupabase } from '@/lib/supabase';
 
 function toMessage(error: { message: string; status?: number; code?: string }) {
   if (error.status === 429 || error.code === 'over_request_rate_limit') {
@@ -19,19 +19,22 @@ function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [pending, setPending] = useState<'form' | 'demo' | null>(null);
+  const [pending, setPending] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
-  const signIn = async (credentials: { email: string; password: string }, mode: 'form' | 'demo') => {
-    setPending(mode);
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPending(true);
     setError('');
-    const { error: signInError } = await getSupabase().auth.signInWithPassword(credentials);
+    const { error: signInError } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
     if (signInError) setError(toMessage(signInError));
-    setPending(null);
+    setPending(false);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    void signIn({ email: email.trim(), password }, 'form');
+  const fillDemoUser = () => {
+    setEmail(DEMO_EMAIL);
+    setError('');
+    passwordRef.current?.focus();
   };
 
   return (
@@ -51,31 +54,31 @@ function LoginScreen() {
         <button
           className="demo-login-button"
           type="button"
-          onClick={() => void signIn(DEMO_ACCOUNT, 'demo')}
-          disabled={pending !== null}
+          onClick={fillDemoUser}
+          disabled={pending}
         >
           <UserRound size={18} aria-hidden="true" />
           <span className="demo-login-copy">
-            <strong>{pending === 'demo' ? 'ログイン中…' : 'デモユーザーでログイン'}</strong>
-            <small>デモ職人 / サンプルデータ入り</small>
+            <strong>デモユーザーでログイン</strong>
+            <small>メールアドレスを入力済みにします</small>
           </span>
         </button>
 
-        <div className="login-divider"><span>またはメールアドレスで</span></div>
+        <div className="login-divider"><span>メールアドレスとパスワード</span></div>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        <form className="login-form" onSubmit={(event) => void handleSubmit(event)}>
           <label className="login-field">
             <span>メールアドレス</span>
             <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label className="login-field">
             <span>パスワード</span>
-            <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input ref={passwordRef} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           {error ? <p className="login-error" role="alert">{error}</p> : null}
-          <button className="login-submit" type="submit" disabled={pending !== null}>
+          <button className="login-submit" type="submit" disabled={pending}>
             <LogIn size={16} aria-hidden="true" />
-            {pending === 'form' ? 'ログイン中…' : 'ログイン'}
+            {pending ? 'ログイン中…' : 'ログイン'}
           </button>
         </form>
       </section>

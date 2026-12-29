@@ -3,21 +3,27 @@ import { Check } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import Topbar from '@/components/Topbar';
 import { initialMessages, initialPhotos } from '@/data';
+import { useOrganizations } from '@/lib/workspaces';
 import DrawingsView from '@/views/DrawingsView';
 import FeedView from '@/views/FeedView';
 import FutureView from '@/views/FutureView';
 import OverviewView from '@/views/OverviewView';
 import PhotosView from '@/views/PhotosView';
+import ProjectsView from '@/views/ProjectsView';
 import SyncView from '@/views/SyncView';
 import type { Message, Photo, View } from '@/types';
 
 type AppProps = {
+  userId: string;
   userName: string;
   onSignOut: () => void;
 };
 
-function App({ userName, onSignOut }: AppProps) {
+function App({ userId, userName, onSignOut }: AppProps) {
   const [activeView, setActiveView] = useState<View>('overview');
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(null);
+  const { data: organizations, error: workspacesError, isLoading: workspacesLoading } = useOrganizations(userId);
+  const workspace = organizations?.find((organization) => organization.id === selectedWorkspaceId) ?? organizations?.[0];
   const [photos, setPhotos] = useState<Photo[]>(initialPhotos);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [messageDraft, setMessageDraft] = useState('');
@@ -91,6 +97,11 @@ function App({ userName, onSignOut }: AppProps) {
         onNavigate={selectView}
         onClose={() => setMobileNavOpen(false)}
         onNotify={notify}
+        organizations={organizations}
+        workspaceId={workspace?.id ?? null}
+        workspacesLoading={workspacesLoading}
+        workspacesError={workspacesError}
+        onSelectWorkspace={setSelectedWorkspaceId}
       />
 
       <main className="main-area">
@@ -113,6 +124,9 @@ function App({ userName, onSignOut }: AppProps) {
               onUpload={() => uploadInputRef.current?.click()}
               isOnline={isOnline}
             />
+          )}
+          {activeView === 'projects' && (
+            <ProjectsView userId={userId} workspaceId={workspace?.id ?? null} workspaceName={workspace?.name ?? ''} />
           )}
           {activeView === 'photos' && (
             <PhotosView photos={photos} onUpload={() => uploadInputRef.current?.click()} onRetry={retryUpload} />

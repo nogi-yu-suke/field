@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type View = 'overview' | 'photos' | 'drawings' | 'feed' | 'sync' | 'future';
+export type View = 'overview' | 'projects' | 'photos' | 'drawings' | 'feed' | 'sync' | 'future';
 export type UploadStatus = 'complete' | 'pending' | 'retry';
 
 export type Photo = {
